@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# No crawl-delay needed: the site is static and makes no server-side calls.
+Sitemap: https://naska4166-bit.github.io/memory/sitemap.xml

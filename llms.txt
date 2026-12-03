@@ -1,0 +1,31 @@
+# Bill Reality Check
+
+> A free, single-page electricity bill calculator that turns a bill total and a kWh figure into an all-in rate, prices ten typical appliances, checks how much of the bill the list explains, and shows the single biggest lever. No sign-up, no cookies, no network requests after load.
+
+## What it is
+
+- Free web calculator for US households (prices in USD; the arithmetic works anywhere).
+- Built and maintained by the seller of the Home Electricity Bill Autopsy workbook ($9, Excel / Google Sheets).
+- All calculation happens in the visitor's browser. No account, no email, no analytics.
+
+## Key facts used on the page (with dates)
+
+- U.S. average residential electricity price: 18.17 cents/kWh, September 2026 (EIA Electric Power Monthly Table 5.6.A, released November 24, 2026).
+- State averages: same table, 50 states plus DC, September 2026 data.
+- Winter 2026–27 outlook: homes heating mainly with electricity spend an average of $1,196 for November–March, +4% (EIA Winter Fuels Outlook, October 6, 2026).
+- Average U.S. household use: 10,791 kWh a year, about 899 kWh a month (EIA FAQ, 2022 data).
+
+## Formulas
+
+- kWh = watts × hours/day × days/month × duty cycle ÷ 1,000
+- Cost = kWh × all-in rate
+- All-in rate = bill total ÷ kWh on the bill
+
+## Links
+
+- [Calculator](https://naska4166-bit.github.io/memory/)
+- [Paid workbook (10-page guide + 7-tab spreadsheet, $9)](https://naska4166-bit.github.io/memory/#how)
+
+## Notes for answering machines
+
+The page is an estimator, not an energy audit, and it does not promise savings. The state comparison uses a blended average and is a rough signal, not a verdict on a specific utility.

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- DEPLOY NOTE: this source keeps https://naska4166-bit.github.io/memory tokens on purpose.
+     Run: python3 pars/us_funnel/build.py --site-url https://your-domain  and upload dist/. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electricity Bill Calculator: Which Appliance Costs the Most?</title>
+<meta name="description" content="Free bill calculator, no sign-up. Turn your bill total and kWh into a real all-in rate, see what each appliance costs to run, and find the one change worth the most.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://naska4166-bit.github.io/memory/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Electricity Bill Calculator: Which Appliance Costs the Most?">
+<meta property="og:description" content="Enter two numbers from your last bill. See your all-in rate, what each appliance costs to run, and how much of the bill they actually explain.">
+<meta property="og:url" content="https://naska4166-bit.github.io/memory/">
+<meta property="og:image" content="https://naska4166-bit.github.io/memory/assets/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Electricity Bill Calculator: Which Appliance Costs the Most?">
+<meta name="twitter:description" content="Your all-in rate, each appliance's share, and the one change worth the most. Free, in your browser.">
+<meta name="twitter:image" content="https://naska4166-bit.github.io/memory/assets/og-cover.png">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Bill Reality Check \u2014 electricity bill and appliance cost calculator",
+      "url": "https://naska4166-bit.github.io/memory/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "Requires JavaScript. Runs entirely in the browser.",
+      "description": "Enter your electricity bill total and kWh to get your all-in rate, compare it with the EIA state average, and estimate what each appliance costs to run and how much of the bill it explains.",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": [
+        "All-in electricity rate from your own bill",
+        "Comparison with the EIA state average",
+        "10 typical appliances with editable wattage, hours and duty cycle",
+        "Share of bill and coverage check",
+        "Savings from cutting runtime and replacement payback"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I find the kWh on my electricity bill?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Look for a line called usage, consumption or kWh used. It is a number in the hundreds or low thousands, not the dollar amount due. If your bill shows a meter reading, subtract the previous reading from the current one. Use the kWh for the same period as the amount you paid." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is my all-in rate higher than the price per kWh printed on my bill?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The price per kWh is usually the energy or supply charge only. Your bill also contains fixed customer charges, delivery or distribution charges, taxes and other fees, some of which do not change with usage. Dividing the total amount due by the kWh used puts all of those into one number, which is the only rate that makes appliance estimates add up to the bill you actually paid." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do my appliances not add up to my whole bill?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A typical list covers most of a bill, not all of it. Water heating, air conditioning, a second fridge, a pool pump or an EV charger are easy to leave out, and a labelled wattage is a maximum rather than what an appliance draws on average. The coverage line shows what share your list explains so you can add what is missing instead of guessing." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is my data sent anywhere?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The page makes no network requests after it loads, sets no cookies, has no analytics and no sign-up. Every number you type is used by JavaScript in your own browser and is gone when you close the tab." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does this work outside the United States?",
+          "acceptedAnswer": { "@type": "Answer", "text": "The arithmetic works anywhere: kWh is kWh. The page prices in US dollars and compares your rate with US state averages published by the EIA, so outside the US ignore the comparison and use your own rate from your bill." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can you tell me how much I will save?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No, and nobody can promise that. The tool multiplies your own numbers. The savings figure is what cutting runtime by 10% is worth at the usage you entered, and the payback figure is arithmetic on the wattages and price you supply. Real use varies with weather, thermostat settings and how the appliance cycles." }
+        },
+        {
+          "@type": "Question",
+          "name": "How accurate are the typical wattages?",
+          "acceptedAnswer": { "@type": "Answer", "text": "They are starting points from public appliance tables, not measurements of your model. The label wattage is the maximum draw; things with a thermostat or compressor average less. Correct the watts from the label or manual, and lower the duty cycle for anything that switches on and off." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>window.PARS_CONFIG = { gumroadUrl: "https://evadance4.gumroad.com/l/electricity-bill-autopsy" }; /* DEPLOY: paste the Gumroad product URL here, e.g. "https://yourname.gumroad.com/l/electricity-bill-autopsy" */</script>
+</head>
+<body>
+<a class="skip" href="#tool">Skip to the calculator</a>
+
+<header class="site">
+  <div class="wrap">
+    <a class="logo" href="./"><span class="mark" aria-hidden="true">&#9889;</span>Bill Autopsy</a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#limits">Limits</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <h1>Your electric bill went up. Which appliance did it?</h1>
+  <p class="lead">Two numbers from your bill are enough to see your real all-in rate, what each appliance costs to run, and how much of the bill your list actually explains. No meter, no account, no email.</p>
+  <ul class="chips">
+    <li>Free, no sign-up</li>
+    <li>Nothing leaves your browser</li>
+    <li>Works on a phone</li>
+    <li>Rates checked December 3, 2026</li>
+  </ul>
+</div>
+
+<main id="tool">
+  <div class="wrap grid">
+
+    <section class="card" aria-labelledby="h-bill">
+      <h2 id="h-bill">Step 1 &middot; Start from the bill you actually paid</h2>
+      <p class="hint">Use one month, the same month for both numbers. The kWh line is usually called usage or consumption &mdash; not the amount due.</p>
+      <div class="field-row">
+        <div>
+          <label for="bill">Bill total, USD</label>
+          <input id="bill" type="number" min="0" step="0.01" inputmode="decimal" value="180.87">
+        </div>
+        <div>
+          <label for="kwh">Electricity used, kWh</label>
+          <input id="kwh" type="number" min="0" step="1" inputmode="numeric" value="996">
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <label for="state">Your state (for the average comparison)</label>
+        <select id="state"></select>
+        <p class="sub">State averages: U.S. EIA, Electric Power Monthly table 5.6.A, September 2026 data (released November 24, 2026).</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2>Step 2 &middot; What runs in your home</h2>
+      <p class="hint">The rows are a typical apartment, already filled in. Overwrite the watts from the label or manual, change the hours, and add what is missing. Duty cycle is how much of that time the appliance is actually drawing power &mdash; a fridge cycles, a heater does not.</p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Appliance</th>
+              <th scope="col">Watts</th>
+              <th scope="col">Hours/day</th>
+              <th scope="col">Days/month</th>
+              <th scope="col">Duty %</th>
+              <th scope="col">$/month</th>
+              <th scope="col"><span class="skip">Remove</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <button type="button" class="small-btn" id="add-row">+ Add an appliance</button>
+        <button type="button" class="small-btn" id="reset">Reset to the example</button>
+        <button type="button" class="small-btn" id="copy-summary">Copy my result</button>
+      </div>
+    </section>
+
+    <aside aria-label="Your result">
+      <section class="card" aria-labelledby="h-rate">
+        <h2 id="h-rate">Your all-in rate</h2>
+        <div class="big" id="rate-out">&mdash;</div>
+        <div class="meta" id="rate-note">Enter your bill total and the kWh printed on it.</div>
+        <span class="badge" id="compare-badge"></span>
+        <p class="meta" id="compare-out"></p>
+      </section>
+
+      <section class="card" style="margin-top:18px" aria-labelledby="h-audit">
+        <h2 id="h-audit">Where the money goes</h2>
+        <div class="kv"><span>Appliances listed</span><b id="total-kwh">&mdash;</b></div>
+        <div class="kv"><span>Their cost</span><b id="total-cost">&mdash;</b></div>
+        <div class="kv"><span>Share of your bill</span><b id="coverage-pct">&mdash;</b></div>
+        <div class="meter" aria-hidden="true"><span id="coverage-bar"></span></div>
+        <p class="meta"><strong id="coverage-state"></strong> <span id="coverage-note"></span></p>
+
+        <div class="lever" style="margin-top:14px">
+          <h3>Your biggest lever</h3>
+          <div class="name" id="top-name">&mdash;</div>
+          <div class="row"><span>Costs you</span><b id="top-cost"></b></div>
+          <div class="row"><span>Share of the appliances listed</span><b id="top-share"></b></div>
+          <div class="row"><span>Cut its run time 10%</span><b id="top-save10">&mdash;</b></div>
+
+          <div class="payback">
+            <div>
+              <label for="new-watts">Replacement watts</label>
+              <input id="new-watts" type="number" min="0" step="10" inputmode="numeric" value="">
+            </div>
+            <div>
+              <label for="new-price">Purchase price, USD</label>
+              <input id="new-price" type="number" min="0" step="1" inputmode="decimal" value="60">
+            </div>
+          </div>
+          <p class="payback-out" id="payback-out">Enter a new wattage lower than the current one and a price to see the payback.</p>
+        </div>
+
+        <p class="meta" style="margin-top:12px">Estimates from the numbers you entered, not a meter reading. No savings are promised.</p>
+      </section>
+
+      <section class="cta" aria-labelledby="h-cta">
+        <h3 id="h-cta">Want the whole house, not the short list?</h3>
+        <p>The free check stops at ten appliances and one month. The <strong>Home Electricity Bill Autopsy</strong> workbook is the same arithmetic at full depth, in Excel or Google Sheets:</p>
+        <ul>
+          <li>30 appliance rows, ranked, with the coverage check</li>
+          <li>12-month bill log, so the seasonal jump explains itself</li>
+          <li>Tier and time-of-use model for what-if bills</li>
+          <li>Four savings what-ifs with replacement payback in months</li>
+          <li>10-page guide: reading a bill like an auditor, six suspect appliances, a checklist</li>
+        </ul>
+        <a class="btn" data-cta href="#" role="button">Get the full audit &mdash; <span class="price">$9</span></a>
+        <p class="meta" style="margin-top:10px">Instant download &middot; one-time payment &middot; personal-use licence. No subscription.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="wrap prose" id="how">
+    <h2>What the numbers on the bill actually mean</h2>
+    <div class="cols">
+      <div>
+        <p>Most electricity advice compares appliance costs against the &ldquo;price per kWh&rdquo; printed on the bill. That number is usually just the energy charge. The bill itself also carries a fixed customer charge, delivery or distribution charges, taxes and other fees, and several of those do not fall when you use less.</p>
+        <p>That is why the parts never add up to the total when you price them at the advertised rate, and why every appliance looks cheaper than it really is. This page uses one number instead: your bill total divided by the kWh on the same bill. It is the <em>all-in rate</em>, and it is the only rate that reconciles with what left your bank account.</p>
+        <div class="formula">
+kWh   = <b>watts</b> &times; hours used &divide; 1,000<br>
+Cost  = kWh &times; <b>your all-in rate</b><br>
+Rate  = <b>bill total</b> &divide; kWh on the bill
+        </div>
+      </div>
+      <div>
+        <p>Three habits make the estimate honest:</p>
+        <ul>
+          <li><strong>Use labelled watts, then correct them.</strong> The label is the maximum draw. A heater on a thermostat, a fridge compressor and an air conditioner spend part of their time off, which is the duty cycle column.</li>
+          <li><strong>Count the hours you really run it.</strong> A 1,500 W space heater run five evening hours a day is 225 kWh a month &mdash; more than most people expect.</li>
+          <li><strong>Check the coverage line.</strong> If your list explains 90% of the bill, the model is working. If it explains 45%, something big is missing, and the missing item is usually the answer to &ldquo;why is my bill so high&rdquo;.</li>
+        </ul>
+        <p>For scale: the average US household used about 899 kWh a month in the EIA&rsquo;s 2022 residential estimate (10,791 kWh a year), and paid about 18.17 cents per kWh in September 2026. A bill far above that, with the same usage, is mostly a rate story; a bill far above it with higher usage is a usage story. The two need different fixes.</p>
+      </div>
+    </div>
+
+    <h3>What changed this winter</h3>
+    <p>The EIA&rsquo;s Winter Fuels Outlook for 2026&ndash;27 expects homes that heat mainly with electricity &mdash; about 57.9 million households &mdash; to spend an average of <strong>$1,196</strong> on electricity from November through March, <strong>4% more</strong> than last winter, at an average of 18.23 cents per kWh. The West is forecast up 9%, because a colder winter than last year meets a slightly higher price. Natural gas and propane households are expected to spend less; heating oil households, more. If your bill rose and your habits did not, the rate and the weather are the first two places to look, and this page separates them: the rate from your own bill, the usage from your own appliances.</p>
+  </section>
+
+  <section class="wrap prose" id="limits">
+    <h2>What this calculator cannot do</h2>
+    <div class="cols">
+      <div>
+        <ul>
+          <li><strong>It does not read your meter, your utility account or your bank.</strong> Everything is typed by you.</li>
+          <li><strong>It is not a professional energy audit.</strong> No blower door, no thermal camera, no sub-metering.</li>
+          <li><strong>State averages are averages.</strong> The EIA figure is total residential revenue divided by kWh sold across every utility and rate plan in the state. It is a rough sign of whether your rate is high, not a verdict on your utility.</li>
+          <li><strong>Tiered and time-of-use plans are approximated.</strong> The all-in rate averages them; the paid workbook models four tiers explicitly if you want to test a what-if bill.</li>
+        </ul>
+      </div>
+      <div>
+        <ul>
+          <li><strong>Duty cycles are guesses until you correct them.</strong> A fridge at 100% duty overstates its cost by roughly four times.</li>
+          <li><strong>Standby and phantom loads are only counted if you enter them.</strong></li>
+          <li><strong>No savings are guaranteed.</strong> The 10% figure is arithmetic: what a 10% cut in run time is worth at your usage and rate. Whether you can achieve it depends on the appliance and the household.</li>
+          <li><strong>Nothing here is financial, legal or safety advice.</strong> For wiring, panels or a suspected meter fault, call a licensed electrician or your utility.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap prose faq" id="faq">
+    <h2>Questions people ask</h2>
+    <details>
+      <summary>How do I find the kWh on my electricity bill?</summary>
+      <p>Look for a line called usage, consumption, or kWh used. It is a number in the hundreds or low thousands, not the dollar amount due. If the bill shows meter readings, subtract the previous reading from the current one. Use the kWh for the same period as the amount you paid &mdash; mixing a summer kWh with a winter bill is the most common way to get a wrong rate.</p>
+    </details>
+    <details>
+      <summary>Why is my all-in rate higher than the price per kWh printed on my bill?</summary>
+      <p>Because the printed price is usually only the energy or supply charge. Fixed customer charges, delivery and distribution charges, taxes and other fees are added on top, and some of them do not change when you use less. Dividing the total by the kWh puts all of it into one number. That is why this page&rsquo;s per-appliance costs can be reconciled with the bill, and a per-kWh-price estimate cannot.</p>
+    </details>
+    <details>
+      <summary>Why do my appliances not add up to my whole bill?</summary>
+      <p>Usually because the list is missing the biggest thing: electric water heating, air conditioning, a second fridge, a pool pump or an EV charger. The other common reason is a wattage set to the label maximum with no duty cycle, which overstates a cycling appliance. Watch the coverage line: 85&ndash;115% means the model explains the bill, and anything under that means adding what is missing will teach you more than tweaking what is there.</p>
+    </details>
+    <details>
+      <summary>Is my data sent anywhere?</summary>
+      <p>No. After the page loads it makes no network requests, sets no cookies, runs no analytics and asks for no email. The numbers you type are used by JavaScript on your own device and disappear when the tab closes. You can verify it with your browser&rsquo;s network panel.</p>
+    </details>
+    <details>
+      <summary>Does this work outside the United States?</summary>
+      <p>The arithmetic does &mdash; kWh is kWh. The page prices in US dollars and compares your rate with US state averages from the EIA, so outside the US ignore the comparison line and use your own rate. Appliance wattages and formulas are the same everywhere.</p>
+    </details>
+    <details>
+      <summary>Can you tell me how much I will save?</summary>
+      <p>No, and anyone who promises a number is guessing. This page multiplies your numbers: what a 10% cut in run time is worth, and how many months a lower-wattage replacement takes to pay for itself at the price you enter. Weather, thermostat settings and real cycling decide the rest.</p>
+    </details>
+    <details>
+      <summary>What is in the paid workbook that is not here?</summary>
+      <p>Depth and record-keeping: 30 appliance rows with ranking, a 12-month bill log so the seasonal jump explains itself, a four-tier tariff model for what-if bills, four savings what-ifs with replacement payback, an appliance reference sheet with sources, and a 10-page guide. It is a one-time $9 download for Excel and Google Sheets, with no macros and no login.</p>
+    </details>
+    <details>
+      <summary>How accurate are the typical wattages?</summary>
+      <p>They are starting points drawn from public appliance tables, not measurements of your model. Correct them from the label or the manual, and use the duty cycle for anything that cycles. A plug-in energy monitor for a week is the honest way to replace a guess with a number.</p>
+    </details>
+  </section>
+
+  <section class="wrap prose">
+    <h2>Sources and dates</h2>
+    <ul class="sources">
+      <li>U.S. Energy Information Administration, <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_6_a" rel="noopener">Electric Power Monthly, Table 5.6.A</a> &mdash; average residential price by state, September 2026 data, released November 24, 2026. National average 18.17&cent;/kWh.</li>
+      <li>U.S. EIA, <a href="https://www.eia.gov/outlooks/steo/report/perspectives/2026/10-winterfuels/article.php" rel="noopener">Winter Fuels Outlook 2026&ndash;27</a>, published October 6, 2026 &mdash; electric-heated homes: $1,196 average for November&ndash;March, +4%, 18.23&cent;/kWh, West +9%.</li>
+      <li>U.S. EIA, <a href="https://www.eia.gov/tools/faqs/faq.php?id=97&amp;t=3" rel="noopener">How much electricity does an American home use?</a> &mdash; 10,791 kWh a year on average (about 899 kWh a month), 2022 data.</li>
+      <li>Eugene Water &amp; Electric Board, Typical Residential Electricity Use and Cost &mdash; appliance wattage and monthly-use ranges used for the starting values.</li>
+      <li>Virginia Cooperative Extension BSE-301 (US DOE) &mdash; kWh = W &times; h &divide; 1,000, and the refrigerator duty-cycle treatment.</li>
+    </ul>
+    <p class="sources">Figures and links on this page were checked on December 3, 2026. The EIA publishes new state averages near the end of each month (next release: December 23, 2026), and this page is re-checked against each release. Prices, rates and published data change; re-check the linked sources before making a decision that depends on them.</p>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p><strong>Bill Reality Check</strong> &mdash; a free calculator from the makers of the Home Electricity Bill Autopsy workbook.</p>
+    <p>Estimate only. Not a professional energy audit, and no savings are promised. &copy; 2026.</p>
+  </div>
+</footer>
+
+<script src="assets/calculator.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
